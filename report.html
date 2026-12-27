@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>القنديل للبلاستيك</title>
+<style>
+body{font-family:Arial,sans-serif;background:#eef2f0;margin:0;padding:0}
+.top{background:linear-gradient(135deg,#0b3d2e,#1b7f5c);color:#fff;text-align:center;padding:16px 10px;border-radius:0 0 22px 22px}
+.top h1{margin:6px 0 0;font-size:24px}
+.top p{margin:4px 0 0;font-size:14px;opacity:.85}
+.wrap{max-width:480px;margin:auto;padding:12px}
+.card{background:#fff;border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.card h3{margin:0 0 6px;color:#0b3d2e;font-size:17px;border-right:5px solid #1b7f5c;padding-right:8px}
+label{display:block;margin-top:10px;font-weight:bold;font-size:14px}
+input,select,textarea{width:100%;padding:11px;font-size:16px;box-sizing:border-box;margin-top:4px;border:1px solid #cfd8d3;border-radius:10px;background:#fafcfb}
+button{width:100%;padding:15px;font-size:19px;border:0;border-radius:12px;font-weight:bold;margin-bottom:12px}
+.add{background:#0b3d2e;color:#fff}
+.send{background:#25D366;color:#fff}
+</style>
+</head>
+<body>
+<div class="top">
+<svg width="110" height="64" viewBox="0 0 110 64">
+<rect x="20" y="2" width="16" height="10" rx="2" fill="#888"/>
+<rect x="74" y="2" width="16" height="10" rx="2" fill="#888"/>
+<rect x="4" y="10" width="102" height="50" rx="6" fill="#111" stroke="#444" stroke-width="2"/>
+<rect x="4" y="10" width="102" height="10" rx="4" fill="#222"/>
+
+
+<text x="28" y="9" fill="#fff" font-size="9" text-anchor="middle">+</text>
+<text x="82" y="9" fill="#fff" font-size="9" text-anchor="middle">-</text>
+</svg>
+<h1>القنديل للبلاستيك</h1>
+<p>تقرير الإنتاج والوردية</p>
+</div>
+<div class="wrap">
+
+<div class="card"><h3>بيانات الوردية</h3>
+<label>التاريخ</label><input type="date" id="date">
+<label>الوردية</label><select id="shift"><option>صباحي</option><option>مسائي</option></select>
+<label>مشرف الوردية</label><select id="sup"><option>أسامة</option><option>طارق</option><option>سلامة</option></select>
+<label>مشرف الجودة</label><select id="qsup"><option>مصطفى</option><option>فتحي</option></select>
+</div>
+
+<div id="list"></div>
+
+<button class="add" onclick="addCard()">+ إضافة مكنة أخرى</button>
+<button class="send" onclick="send()">إرسال</button>
+<p style="text-align:center;color:#777;font-size:13px">هيطلع جدول واحد فيه كل المكن، اختار الواتساب وابعته للمحاسب</p>
+</div>
+
+<script>
+document.getElementById('date').valueAsDate = new Date();
+var machines=['850 طن','650 طن','250 طن','200 طن','150 طن','120 طن (1)','120 طن (2)','80 طن','50 طن'];
+var n=0;
+function addCard(){
+  n++;
+  var d=document.createElement('div');d.className='card';
+  d.innerHTML='<h3>مكنة رقم '+n+'</h3>'
+   +'<label>المكنة</label><select class=m>'+machines.map(function(m){return '<option>'+m+'</option>';}).join('')+'</select>'
+   +'<label>اسم الفني</label><input class=op>'
+   +'<label>اسم الصنف</label><input class=item>'
+   +'<label>اللون</label><input class=color value=أسود>'
+   +'<label>الوصف</label><select class=lid><option>موجب يمين</option><option>موجب شمال</option><option>لا يوجد غطا</option></select>'
+   +'<label>الكمية المنتجة</label><input class=qty type=number inputmode=numeric>'
+   +'<label>الهالك (عدد)</label><input class=scrap type=number inputmode=numeric>'
+   +'<label>الهالك (كيلو)</label><input class=kg type=number inputmode=decimal>'
+   +'<label>دقائق التوقف (اختياري)</label><input class=down type=number inputmode=numeric>'
+   +'<label>سبب التوقف (اختياري)</label><input class=reason>'
+   +'<label>فحص الجودة</label><select class=q><option>مطابق</option><option>غير مطابق</option></select>'
+   +'<label>ملحوظات (اختياري)</label><input class=notes>';
+  document.getElementById('list').appendChild(d);
+}
+addCard();
+var cols=[['المكنة','m',150],['الفني','op',150],['الصنف','item',200],['اللون','color',100],['الوصف','lid',150],['الكمية','qty',110],['هالك عدد','scrap',110],['هالك كجم','kg',110],['توقف د','down',100],['الجودة','q',130],['السبب / ملحوظة','note',260]];
+function g(cd,k){return cd.querySelector('.'+k).value.trim();}
+function rowsData(){
+  var rows=[];
+  document.querySelectorAll('#list .card').forEach(function(cd){
+    rows.push(cols.map(function(c){
+      if(c[1]=='note'){return (g(cd,'reason')+' '+g(cd,'notes')).trim()||'-';}
+      return g(cd,c[1])||'-';
+    }));
+  });
+  return rows;
+}
+function draw(){
+  var rows=rowsData();
+  var W=0;cols.forEach(function(c){W+=c[2];});
+  var rh=60,top=150,H=top+rh*(rows.length+1)+20;
+  var cv=document.createElement('canvas');cv.width=W;cv.height=H;
+  var x=cv.getContext('2d');
+  x.direction='rtl';x.textAlign='center';x.textBaseline='middle';
+  x.fillStyle='#fff';x.fillRect(0,0,W,H);
+  x.fillStyle='#0b3d2e';x.fillRect(0,0,W,top-rh);
+  x.fillStyle='#fff';x.font='bold 40px Arial';x.fillText('القنديل للبلاستيك - تقرير الإنتاج',W/2,32);
+  x.font='24px Arial';x.fillText('التاريخ: '+document.getElementById('date').value+'   |   الوردية: '+document.getElementById('shift').value+'   |   مشرف الوردية: '+document.getElementById('sup').value+'   |   مشرف الجودة: '+document.getElementById('qsup').value,W/2,68);
+  function line(y,arr,bg,color,bold){
+    x.fillStyle=bg;x.fillRect(0,y,W,rh);
+    var xr=W;
+    for(var i=0;i<cols.length;i++){
+      var w=cols[i][2];
+      x.strokeStyle='#cfd8d3';x.strokeRect(xr-w,y,w,rh);
+      x.fillStyle=color;x.font=(bold?'bold ':'')+'22px Arial';
+      x.fillText(arr[i],xr-w/2,y+rh/2,w-10);
+      xr-=w;
+    }
+  }
+  line(top-rh,cols.map(function(c){return c[0];}),'#1b7f5c','#fff',true);
+  var tot=[0,0,0,0];
+  rows.forEach(function(r,i){
+    line(top+i*rh,r,(i%2)?'#f1f6f3':'#ffffff','#111',false);
+    [5,6,7,8].forEach(function(k,j){tot[j]+=parseFloat(r[k])||0;});
+  });
+  var t=cols.map(function(){return '';});
+  t[0]='الإجمالي';t[5]=tot[0];t[6]=tot[1];t[7]=tot[2];t[8]=tot[3];
+  line(top+rows.length*rh,t,'#ffe9a8','#000',true);
+  return cv;
+}
+function send(){
+  var cv=draw();
+  cv.toBlob(function(b){
+    var f=new File([b],'shift-report.png',{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){
+      navigator.share({files:[f],title:'تقرير وردية'}).catch(function(){});
+    }else{
+      var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='shift-report.png';a.click();
+      alert('اتحفظت صورة الجدول، ابعتها للمحاسب من الواتساب');
+    }
+  });
+}
+function showImg(cv){var o=document.getElementById('ov');if(o){o.remove();}o=document.createElement('div');o.id='ov';o.style.cssText='position:fixed;top:0;left:0;right:0;bottom:0;background:#fff;overflow:auto;z-index:9;padding:10px;text-align:center';o.innerHTML='<p>اضغط مطولا على الصورة واختار حفظ، أو صوّر الشاشة، وابعتها للمحاسب على الواتساب</p>';var im=new Image();im.src=cv.toDataURL('image/png');o.appendChild(im);var c=document.createElement('button');c.textContent='رجوع';c.className='add';c.onclick=function(){o.remove();};o.appendChild(c);document.body.appendChild(o);}
+function send(){var rows=rowsData();var L=[];L.push('*القنديل للبلاستيك - تقرير الإنتاج*');L.push('التاريخ: '+document.getElementById('date').value);L.push('الوردية: '+document.getElementById('shift').value);L.push('مشرف الوردية: '+document.getElementById('sup').value);L.push('مشرف الجودة: '+document.getElementById('qsup').value);var t=[0,0,0,0];rows.forEach(function(r,i){L.push('');L.push('━━━━━━━━━━');L.push('*'+(i+1)+') مكنة '+r[0]+'*');for(var k=1;k<cols.length;k++){L.push(cols[k][0]+': '+r[k]);}[5,6,7,8].forEach(function(k,j){t[j]+=parseFloat(r[k])||0;});});L.push('');L.push('━━━━━━━━━━');L.push('*الإجمالي*');L.push('الكمية: '+t[0]+' | هالك عدد: '+t[1]+' | هالك كجم: '+t[2]+' | توقف دقائق: '+t[3]);window.location.href='https://wa.me/?text='+encodeURIComponent(L.length?L.join(String.fromCharCode(10)):L.join('\n'));}
+</script>
+</body>
+</html>
